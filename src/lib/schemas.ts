@@ -94,6 +94,12 @@ export const kitSchema = z
   .refine(
     (kit) => new Set(kit.titles.map((title) => title.id)).size === 5,
     "Title IDs must be unique.",
+  )
+  .refine(
+    (kit) =>
+      new Set(kit.hashtags.map((tag) => tag.toLowerCase())).size ===
+      kit.hashtags.length,
+    "Hashtags must be unique.",
   );
 export type ReleaseKit = z.infer<typeof kitSchema>;
 export const sectionSchema = z.enum([

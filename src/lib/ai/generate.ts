@@ -1,4 +1,5 @@
 import "server-only";
+import { ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import {
   generatedKitSchema,
@@ -32,6 +33,10 @@ export async function generateKit(
         config: {
           systemInstruction: systemPrompt,
           responseMimeType: "application/json",
+          maxOutputTokens: 65536,
+          ...(model.startsWith("gemini-4") || model.startsWith("gemini-3")
+            ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+            : {}),
           responseJsonSchema: z.toJSONSchema(generatedKitSchema),
           httpOptions: { timeout: 25000, retryOptions: { attempts: 1 } },
         },

@@ -45,7 +45,14 @@ async function request(path: string, body: unknown): Promise<unknown> {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(60_000),
   });
-  const result = await response.json();
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error(
+      "The server returned an unreadable response. Please try again.",
+    );
+  }
   if (!response.ok || !result.success)
     throw new Error(
       result.error?.message || "The request failed. Please try again.",
@@ -75,10 +82,13 @@ export function Workspace({ demoEnabled, liveConfigured }: Props) {
     Partial<Record<Section, string>>
   >({});
   const [previous, setPrevious] = useState<
-    Partial<Record<Section, ReleaseKit>>
+    Partial<
+      Record<Section, { kit: ReleaseKit; selectedTitleId: string | null }>
+    >
   >({});
   const [dirty, setDirty] = useState(false);
   const activeId = useRef<string | null>(null);
+  const workspaceVersion = useRef(0);
   const requestLocks = useRef(new Set<Section>());
   const generationLock = useRef(false);
   const historyDamaged = useRef(false);
@@ -152,6 +162,7 @@ export function Workspace({ demoEnabled, liveConfigured }: Props) {
     )
       return;
     activeId.current = next?.id ?? null;
+    workspaceVersion.current++;
     setRelease(next);
     setBrief(next ? { ...next.brief } : { ...emptyBrief });
     setPrevious({});
@@ -164,6 +175,12 @@ export function Workspace({ demoEnabled, liveConfigured }: Props) {
   }
   async function generate() {
     if (generationLock.current) return;
+    if (requestLocks.current.size) {
+      setError(
+        "Wait for section regeneration to finish before generating a new kit.",
+      );
+      return;
+    }
     const parsed = briefSchema.safeParse(brief);
     if (!parsed.success) {
       setError(parsed.error.issues[0].message);
@@ -214,7 +231,7 @@ export function Workspace({ demoEnabled, liveConfigured }: Props) {
     setDirty(true);
   }
   async function regenerate(section: Section, refinement: string) {
-    if (!release || requestLocks.current.has(section)) return;
+    if (!release || busy || requestLocks.current.has(section)) return;
     if (release.source === "demo") {
       setSectionErrors((current) => ({
         ...current,
@@ -224,6 +241,8 @@ export function Workspace({ demoEnabled, liveConfigured }: Props) {
       return;
     }
     const id = release.id;
+    const version = workspaceVersion.current;
+    const selectedTitleId = release.selectedTitleId;
     const before = release.kit;
     requestLocks.current.add(section);
     setPending((current) => ({ ...current, [section]: true }));
@@ -235,11 +254,15 @@ export function Workspace({ demoEnabled, liveConfigured }: Props) {
         section,
         refinement,
       })) as { section: Section; value: unknown };
-      if (activeId.current !== id) return;
+      if (activeId.current !== id || workspaceVersion.current !== version)
+        return;
       if (result.section !== section)
         throw new Error("The response did not match the requested section.");
       const validated = kitSchema.parse({ ...before, [section]: result.value });
-      setPrevious((current) => ({ ...current, [section]: before }));
+      setPrevious((current) => ({
+        ...current,
+        [section]: { kit: before, selectedTitleId },
+      }));
       setRelease((current) =>
         current?.id === id
           ? {
@@ -258,13 +281,13 @@ export function Workspace({ demoEnabled, liveConfigured }: Props) {
         `${sectionLabels[section]} regenerated. Undo is available beside the section heading.`,
       );
     } catch (failure) {
-      if (activeId.current === id)
+      if (activeId.current === id && workspaceVersion.current === version)
         setSectionErrors((current) => ({
           ...current,
           [section]: message(failure),
         }));
     } finally {
-      if (activeId.current === id) {
+      if (activeId.current === id && workspaceVersion.current === version) {
         requestLocks.current.delete(section);
         setPending((current) => ({ ...current, [section]: false }));
       }
@@ -277,9 +300,11 @@ export function Workspace({ demoEnabled, liveConfigured }: Props) {
       current
         ? {
             ...current,
-            kit: { ...current.kit, [section]: old[section] },
+            kit: { ...current.kit, [section]: old.kit[section] },
             selectedTitleId:
-              section === "titles" ? old.titles[0].id : current.selectedTitleId,
+              section === "titles"
+                ? old.selectedTitleId
+                : current.selectedTitleId,
             updatedAt: new Date().toISOString(),
           }
         : current,
@@ -521,7 +546,7 @@ export function Workspace({ demoEnabled, liveConfigured }: Props) {
             {liveConfigured ? "Live AI available" : "Demo workspace"}
           </span>
         </header>
-        <main id="workspace">
+        <main id="workspace" tabIndex={-1}>
           <div className="workspace-heading">
             <div>
               <span className="eyebrow">RELEASE WORKSPACE</span>
@@ -621,27 +646,30 @@ export function Workspace({ demoEnabled, liveConfigured }: Props) {
                 </div>
               )}
               {release ? (
-                <KitEditor
-                  release={release}
-                  onChange={changeKit}
-                  onSelect={(id) => {
-                    setRelease((current) =>
-                      current ? { ...current, selectedTitleId: id } : current,
-                    );
-                    setDirty(true);
-                  }}
-                  copy={copy}
-                  regenerate={regenerate}
-                  pending={pending}
-                  errors={sectionErrors}
-                  undo={undo}
-                  undoable={Object.fromEntries(
-                    Object.entries(previous).map(([key, value]) => [
-                      key,
-                      Boolean(value),
-                    ]),
-                  )}
-                />
+                <fieldset className="editor-lock" disabled={busy}>
+                  <KitEditor
+                    key={release.id}
+                    release={release}
+                    onChange={changeKit}
+                    onSelect={(id) => {
+                      setRelease((current) =>
+                        current ? { ...current, selectedTitleId: id } : current,
+                      );
+                      setDirty(true);
+                    }}
+                    copy={copy}
+                    regenerate={regenerate}
+                    pending={pending}
+                    errors={sectionErrors}
+                    undo={undo}
+                    undoable={Object.fromEntries(
+                      Object.entries(previous).map(([key, value]) => [
+                        key,
+                        Boolean(value),
+                      ]),
+                    )}
+                  />
+                </fieldset>
               ) : (
                 <div className="empty-output">
                   <div className="empty-icon">

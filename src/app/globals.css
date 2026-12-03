@@ -118,6 +118,12 @@ h4 {
   display: flex;
   min-height: 100vh;
 }
+.editor-lock {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
 .sidebar {
   width: 238px;
   flex-shrink: 0;
