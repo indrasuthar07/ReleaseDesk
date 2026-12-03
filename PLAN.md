@@ -37,7 +37,7 @@ Unit tests cover input/output validation, normalization, export, filenames, hist
 Bound input/output size, validate JSON, render plain text, allow only HTTP(S) links, keep API keys out of bundles and Git. Use bounded provider requests and an explicitly best-effort in-memory limiter; public deployment should add durable abuse controls. History remains in this browser and may be cleared. No external data synchronization.
 
 ## Git workflow
-Use small feature branches and descriptive commits with the existing user's Git identity. Push, open reviewable PRs, verify checks, and merge as requested. Do not add Codex coauthor trailers or fabricate dates. Existing remote: https://github.com/indrasuthar07/ReleaseDesk.git.
+Use small feature branches named feat/<description> and descriptive commits with the existing user's Git identity. Push, open reviewable PRs, verify checks, and merge as requested. Do not add Codex coauthor trailers or fabricate dates. Existing remote: https://github.com/indrasuthar07/ReleaseDesk.git.
 
 ## Environment findings
 Clean repository with only README.md. Node 24.15.0, npm 11.12.1. Git Credential Manager configured; GitHub CLI absent from PATH. No Gemini environment variable detected. Live verification requires server-side credentials.
