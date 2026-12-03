@@ -29,8 +29,8 @@ UI: dark editorial workspace, history sidebar, brief column with advanced fields
 - [x] Add three complete, clearly labeled demo kits.
 - [x] Verify error handling, accessibility and responsive layouts.
 - [x] Run unit, integration and browser tests; fix failures.
-- [ ] Review performance and code quality.
-- [ ] Document setup, configuration, tradeoffs and deployment; add CI.
+- [x] Review performance and code quality.
+- [x] Document setup, configuration, tradeoffs and deployment; add CI.
 - [ ] Complete final acceptance audit and GitHub PR/merge workflow.
 
 ## Testing and acceptance
@@ -50,4 +50,9 @@ Use small feature branches named feat/<description> and descriptive commits with
 Clean repository with only README.md. Node 24.15.0, npm 11.12.1. Git Credential Manager configured; GitHub CLI absent from PATH. No Gemini environment variable detected. Live verification requires server-side credentials.
 
 ## Verification log
+
 Initial implementation: 26 unit/integration tests and 9 Playwright workflows pass. Lint, strict TypeScript and production build pass. Real screenshots captured at 375, 768, 1024 and 1440px. Browser testing found an overlapping history action menu; menus now close after actions and share an exclusive native details group. A sandbox-denied initial build poisoned the Turbopack cache; clearing the generated .next directory and rerunning with local connection permission resolved it without changing bundlers.
+
+Final reliability audit: expanded to 14 passing browser tests. Protected against stale regeneration after switching and reopening a release, restored preferred-title selection on undo, prevented edits during whole-kit replacement, and rejected duplicate edited hashtags. CI exposed an ambiguous example/history selector, fixed by scoping to the history landmark. Keyboard testing caught a hidden skip link, now visually clipped while remaining focusable. PR #1 passed both GitHub checks before merging. GitHub reports author and committer account indrasuthar07 for implementation commits.
+
+Outstanding external verification: configure a Gemini key and perform live generation plus section regeneration. No production deployment has been performed. README contains Vercel setup instructions and actual application screenshots.
