@@ -49,7 +49,10 @@ test("demo, edits, selection, preview, export, save and history survive reload",
     "An edited description with our own voice.",
   );
   await page.reload();
-  await page.getByRole("button", { name: /Dooriyan Song ·/ }).click();
+  await page
+    .getByRole("complementary", { name: "Release history" })
+    .getByRole("button", { name: /Dooriyan Song ·/ })
+    .click();
   await expect(
     page.getByRole("textbox", { name: "Title 2", exact: true }),
   ).toHaveValue("A title edited by the studio");

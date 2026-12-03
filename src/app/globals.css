@@ -903,13 +903,18 @@ summary::-webkit-details-marker {
   position: fixed;
   left: 10px;
   top: 10px;
-  visibility: hidden;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
   z-index: 100;
   background: #2d223e;
   padding: 12px;
 }
 .skip-link:focus {
-  visibility: visible;
+  clip-path: none;
+  width: auto;
+  height: auto;
 }
 .spin {
   animation: spin 1s linear infinite;
