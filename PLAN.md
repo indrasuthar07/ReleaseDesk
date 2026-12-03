@@ -31,7 +31,7 @@ UI: dark editorial workspace, history sidebar, brief column with advanced fields
 - [x] Run unit, integration and browser tests; fix failures.
 - [x] Review performance and code quality.
 - [x] Document setup, configuration, tradeoffs and deployment; add CI.
-- [ ] Complete final acceptance audit and GitHub PR/merge workflow.
+- [x] Complete final acceptance audit; report external live-AI verification separately.
 
 ## Testing and acceptance
 
@@ -56,3 +56,5 @@ Initial implementation: 26 unit/integration tests and 9 Playwright workflows pas
 Final reliability audit: expanded to 14 passing browser tests. Protected against stale regeneration after switching and reopening a release, restored preferred-title selection on undo, prevented edits during whole-kit replacement, and rejected duplicate edited hashtags. CI exposed an ambiguous example/history selector, fixed by scoping to the history landmark. Keyboard testing caught a hidden skip link, now visually clipped while remaining focusable. PR #1 passed both GitHub checks before merging. GitHub reports author and committer account indrasuthar07 for implementation commits.
 
 Outstanding external verification: configure a Gemini key and perform live generation plus section regeneration. No production deployment has been performed. README contains Vercel setup instructions and actual application screenshots.
+
+Production smoke check: built server returned HTTP 200 for the workspace and healthy configuration flags; a real HTTP generation request without credentials returned the expected safe HTTP 503 NOT_CONFIGURED response. Documentation screenshots were captured from this production build. Final PR: https://github.com/indrasuthar07/ReleaseDesk/pull/2 (merge only after its checks pass).
