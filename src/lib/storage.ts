@@ -1,0 +1,33 @@
+import {
+  historySchema,
+  savedReleaseSchema,
+  type SavedRelease,
+} from "./schemas";
+export const HISTORY_KEY = "studiopilot.history.v1";
+export const DRAFT_KEY = "studiopilot.draft.v1";
+export function parseHistory(raw: string | null): SavedRelease[] {
+  if (!raw) return [];
+  return historySchema.parse(JSON.parse(raw)).releases;
+}
+export function saveHistory(
+  releases: SavedRelease[],
+  storage: Pick<Storage, "setItem"> = localStorage,
+) {
+  const validated = historySchema.parse({ schemaVersion: 1, releases });
+  storage.setItem(HISTORY_KEY, JSON.stringify(validated));
+}
+export function upsertRelease(
+  history: SavedRelease[],
+  release: SavedRelease,
+): SavedRelease[] {
+  const validated = savedReleaseSchema.parse(release);
+  const result = [
+    validated,
+    ...history.filter((item) => item.id !== validated.id),
+  ];
+  if (result.length > 50)
+    throw new Error(
+      "History is full. Export and delete an older release before saving another.",
+    );
+  return result;
+}
