@@ -11,3 +11,7 @@ playwright-report/
 *.log
 .DS_Store
 .tools/
+next-env.d.ts
+.vscode/
+.idea/
+*.swp

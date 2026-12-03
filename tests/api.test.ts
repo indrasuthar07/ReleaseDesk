@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const { generate } = vi.hoisted(() => ({ generate: vi.fn() }));
 vi.mock("@google/genai", () => ({
+  ThinkingLevel: { LOW: "LOW" },
   GoogleGenAI: class {
     models = { generateContent: generate };
   },
@@ -29,6 +30,7 @@ beforeEach(() => {
 
 describe("route and provider integration", () => {
   it("returns a validated kit with app-generated IDs", async () => {
+    vi.stubEnv("GEMINI_MODEL", "gemini-4-hydrogen");
     const response = await generateRoute(request(loadDemo(0).brief));
     const result = await response.json();
     expect(response.status).toBe(200);
@@ -37,6 +39,10 @@ describe("route and provider integration", () => {
     expect(generate.mock.calls[0][0].config.responseMimeType).toBe(
       "application/json",
     );
+    expect(generate.mock.calls[0][0].config.thinkingConfig).toEqual({
+      thinkingLevel: "LOW",
+    });
+    expect(generate.mock.calls[0][0].config.maxOutputTokens).toBe(65536);
   });
   it("rejects invalid briefs and malformed JSON without calling AI", async () => {
     expect((await generateRoute(request({ concept: "hi" }))).status).toBe(400);
