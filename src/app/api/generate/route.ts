@@ -8,5 +8,7 @@ export async function POST(request: Request) {
     rateLimit(request);
     const brief = briefSchema.parse(await readBody(request));
     return Response.json({ success: true, data: await generateKit(brief) });
-  } catch (error) { return failure(error); }
+  } catch (error) {
+    return failure(error);
+  }
 }
