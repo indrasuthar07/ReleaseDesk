@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "StudioPilot — From concept to release",
+  title: "ReleaseDesk — From concept to release",
   description:
     "A focused release workspace for film and music studios. Prepare, edit and export your next release kit.",
 };

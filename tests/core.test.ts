@@ -8,7 +8,13 @@ import {
 } from "@/lib/schemas";
 import { demoOptions, loadDemo } from "@/lib/demo";
 import { filename, formatRelease } from "@/lib/export";
-import { parseHistory, saveHistory, upsertRelease } from "@/lib/storage";
+import {
+  parseHistory,
+  saveHistory,
+  upsertRelease,
+  readStored,
+  HISTORY_KEY,
+} from "@/lib/storage";
 import { buildPrompt, systemPrompt } from "@/lib/ai/prompts";
 import { AppError, providerError } from "@/lib/ai/errors";
 
@@ -87,6 +93,13 @@ describe("release contracts", () => {
 });
 
 describe("storage and exports", () => {
+  it("keeps existing browser history available after the project rename", () => {
+    const stored = new Map([["studiopilot.history.v1", "old history"]]);
+    const storage = { getItem: (key: string) => stored.get(key) ?? null };
+    expect(readStored(HISTORY_KEY, storage)).toBe("old history");
+    stored.set(HISTORY_KEY, "new history");
+    expect(readStored(HISTORY_KEY, storage)).toBe("new history");
+  });
   it("uses current edited content and selected title in exports", () => {
     const release = loadDemo(0);
     release.kit.description = "My edited description";
