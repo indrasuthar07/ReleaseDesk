@@ -32,6 +32,7 @@ import {
   DRAFT_KEY,
   HISTORY_KEY,
   parseHistory,
+  readStored,
   saveHistory,
   upsertRelease,
 } from "@/lib/storage";
@@ -96,7 +97,7 @@ export function Workspace({ demoEnabled, liveConfigured }: Props) {
   useEffect(() => {
     Promise.resolve().then(() => {
       try {
-        setHistory(parseHistory(localStorage.getItem(HISTORY_KEY)));
+        setHistory(parseHistory(readStored(HISTORY_KEY)));
       } catch {
         historyDamaged.current = true;
         setStorageError(
@@ -104,7 +105,7 @@ export function Workspace({ demoEnabled, liveConfigured }: Props) {
         );
       }
       try {
-        const raw = localStorage.getItem(DRAFT_KEY);
+        const raw = readStored(DRAFT_KEY);
         if (raw) {
           const draft = JSON.parse(raw);
           const parsed = briefSchema
@@ -440,7 +441,7 @@ export function Workspace({ demoEnabled, liveConfigured }: Props) {
         <div className="brand">
           <AudioLines size={25} />
           <span>
-            StudioPilot<small>From concept to release.</small>
+            ReleaseDesk<small>From concept to release.</small>
           </span>
           <button
             className="icon-button mobile-only"

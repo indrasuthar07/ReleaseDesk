@@ -320,14 +320,14 @@ test("corrupt history is retained and storage errors are actionable", async ({
   page,
 }) => {
   await page.evaluate(() =>
-    localStorage.setItem("studiopilot.history.v1", "not-json"),
+    localStorage.setItem("releasedesk.history.v1", "not-json"),
   );
   await page.reload();
   await expect(page.locator("main").getByRole("alert")).toContainText(
     "Existing data has been kept",
   );
   expect(
-    await page.evaluate(() => localStorage.getItem("studiopilot.history.v1")),
+    await page.evaluate(() => localStorage.getItem("releasedesk.history.v1")),
   ).toBe("not-json");
   await example(page);
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -335,7 +335,7 @@ test("corrupt history is retained and storage errors are actionable", async ({
   expect(
     await page.evaluate(
       () =>
-        JSON.parse(localStorage.getItem("studiopilot.history.v1")!).releases
+        JSON.parse(localStorage.getItem("releasedesk.history.v1")!).releases
           .length,
     ),
   ).toBe(1);

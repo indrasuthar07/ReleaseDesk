@@ -4,5 +4,4 @@ package-lock.json
 test-results
 playwright-report
 .tools
-AGENTS.md
 next-env.d.ts

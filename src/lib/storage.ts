@@ -3,8 +3,18 @@ import {
   savedReleaseSchema,
   type SavedRelease,
 } from "./schemas";
-export const HISTORY_KEY = "studiopilot.history.v1";
-export const DRAFT_KEY = "studiopilot.draft.v1";
+export const HISTORY_KEY = "releasedesk.history.v1";
+export const DRAFT_KEY = "releasedesk.draft.v1";
+// Read the previous namespace so existing browser data survives the rename.
+export function readStored(
+  key: typeof HISTORY_KEY | typeof DRAFT_KEY,
+  storage: Pick<Storage, "getItem"> = localStorage,
+): string | null {
+  return (
+    storage.getItem(key) ??
+    storage.getItem(key.replace("releasedesk.", "studiopilot."))
+  );
+}
 export function parseHistory(raw: string | null): SavedRelease[] {
   if (!raw) return [];
   return historySchema.parse(JSON.parse(raw)).releases;
