@@ -4,6 +4,8 @@ Prepare the copy for your next song, short film or music video. ReleaseDesk take
 
 Built for the **Idea Machine** challenge from TheMoonDevs and Zone Studios.
 
+[Open ReleaseDesk](https://releasedesk-theta.vercel.app). The hosted workspace currently runs in demo mode; live generation requires a Gemini API key.
+
 ![ReleaseDesk workspace](docs/screenshots/workspace.png)
 
 ## Features
@@ -95,6 +97,6 @@ After deploying, check `/api/health`, generate a live kit and regenerate a secti
 - Generated copy needs review, especially names, credits and factual claims.
 - The rate limiter is per process and resets on restart. Public deployments should add durable abuse protection.
 - Demo kits support editing and export; AI regeneration requires a configured Gemini key.
-- Live Gemini generation has not yet been verified with a real API key. Deployment is also pending.
+- Live Gemini generation has not yet been verified with a real API key.
 
 [Mobile preview](docs/screenshots/mobile-preview.png)
